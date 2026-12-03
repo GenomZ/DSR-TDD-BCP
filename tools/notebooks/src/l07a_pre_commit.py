@@ -166,13 +166,46 @@ CELLS = [
     ## Step 7.2 · Install the gate
 
     **Why.** pre-commit runs small checks, called **hooks**, every time you type `git commit`. If one fails, there
-    is no commit. Which hooks run is written in a file `.pre-commit-config.yaml` in your repository.
+    is no commit. Which hooks run is written in a file `.pre-commit-config.yaml` in the top folder of your
+    repository. The name starts with a dot: under any other name, pre-commit does not find the file.
 
-    Copy the file of the class into your repository and look at it:
+    The class has one ready for you, in `lessons/l07_github_actions/starter/pre-commit-config.yaml`. This cell
+    copies it into your repository under the right name and shows it:
     """),
     code("""
     T.copy("pre-commit-config.yaml", ".pre-commit-config.yaml")
     T.show(".pre-commit-config.yaml")
+    """),
+    see("""
+    copied pre-commit-config.yaml to my-calculator/.pre-commit-config.yaml
+    --- my-calculator/.pre-commit-config.yaml
+      1 | # pre-commit runs these checks (hooks) before every commit. A commit with a problem is stopped.
+      2 | # https://pre-commit.com  -  the list of standard hooks: https://pre-commit.com/hooks.html
+      3 | repos:
+      4 |   # standard hooks for every kind of file
+      5 |   - repo: https://github.com/pre-commit/pre-commit-hooks
+      6 |     rev: v6.0.0
+      7 |     hooks:
+      8 |       - id: trailing-whitespace       # spaces at the end of a line (fixes them)
+      9 |       - id: end-of-file-fixer         # the file must end with one line break (fixes it)
+     10 |       - id: check-yaml                # .yml and .yaml files must be readable, such as GitHub workflows
+     11 |       - id: check-added-large-files   # no file bigger than 500 KB
+     12 |       - id: debug-statements          # no breakpoint() or pdb left in Python code
+     13 |       - id: detect-private-key        # no private keys
+     14 |
+     15 |   # black formats Python code (fixes it)
+     16 |   - repo: https://github.com/psf/black-pre-commit-mirror
+     17 |     rev: 26.10.1
+     18 |     hooks:
+     19 |       - id: black
+     20 |
+     21 |   # flake8 finds errors and untidy code in Python files
+     22 |   - repo: https://github.com/pycqa/flake8
+     23 |     rev: 7.5.0
+     24 |     hooks:
+     25 |       - id: flake8
+     26 |         # black makes lines up to 88 characters long, so flake8 must allow 88 too
+     27 |         args: ["--max-line-length=88", "--extend-ignore=E203,E701"]
     """),
     md("""
     | Hook | Stops a commit when | Fixes it itself |
@@ -776,8 +809,18 @@ CELLS = [
     | `git commit --no-verify` | only in an emergency; GitHub will check anyway |
     | `pre-commit autoupdate` | now and then: newer versions of the hooks in `.pre-commit-config.yaml` |
 
-    **In your own projects:** copy `.pre-commit-config.yaml` into the repository, `pre-commit install`,
-    `pre-commit run --all-files` once, commit. Five minutes, and every commit after that is checked.
+    **In your own projects.** Five minutes, in a terminal in the top folder of the repository:
+
+    1. `python -m pip install pre-commit` (once per environment; in this class, `requirements.txt` did it)
+    2. copy `lessons/l07_github_actions/starter/pre-commit-config.yaml` of the class (or the one in
+       `my-calculator`) into the top folder of the repository, and name it `.pre-commit-config.yaml`
+    3. `pre-commit install`: git now calls the gate before every commit
+    4. `pre-commit run --all-files`: the fixers tidy up; fix by hand what they cannot
+    5. `git add .`, then `git commit -m "Add the pre-commit gate"`
+
+    Every commit after that is checked. More hooks to choose from:
+    [pre-commit.com/hooks.html](https://pre-commit.com/hooks.html). Add one to the file, then
+    `pre-commit run --all-files` again.
 
     Next: [notebook 7b · GitHub Actions](7b_github_actions.ipynb).
     """),

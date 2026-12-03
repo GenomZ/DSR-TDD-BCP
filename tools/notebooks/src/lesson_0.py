@@ -183,7 +183,7 @@ CELLS = [
     |---|---|---|
     | `pytest` | runs tests and tells you which are green and which are red | every lesson |
     | `ipytest` | runs pytest inside a notebook cell | lessons 1 and 2 |
-    | `pre-commit` | a gate that checks your code before every `git commit` | lesson 7: you write its configuration and switch it on in [notebook 7a](../../lessons/l07_github_actions/7a_pre_commit.ipynb) |
+    | `pre-commit` | a gate that checks your code before every `git commit` | lesson 7: you copy its configuration file into your repository and switch it on in [notebook 7a](../../lessons/l07_github_actions/7a_pre_commit.ipynb) |
 
     **In your own projects later:** make an environment, then `python -m pip install pytest` in its terminal. Write
     the versions into a `requirements.txt` so that your team gets the same.
