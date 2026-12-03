@@ -629,6 +629,6 @@ CELLS = [
     | every line of code has a test | tests that are too strict get in the way of changes |
     | you dare to tidy up | many tests need tidying too |
 
-    Next: lesson 3, BDD: tests that people who do not program can read too.
+    Next: lesson 3, TDD with a test list: you write whole tests, starting from empty ones.
     """),
 ]

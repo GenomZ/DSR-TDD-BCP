@@ -8,7 +8,9 @@ for Windows, macOS and Linux, a calculator notebook, and two water meter noteboo
 a working history (section 4); publishing from GitHub Actions is still open (phase G). 2026-12-03, later: lesson 6
 is back on the original `water_meter.py` (unchanged, its missing `__main__` is a teaching moment), students write their
 own tests, and the teacher's examples and answers are in `solutions/l06_water_meter` only; lesson 12 works on the
-students' own tests (section 3).
+students' own tests (section 3). 2026-12-03, later: lessons 3 to 5 are built as notebooks, on the owner's request: a
+proper TDD lesson with empty test functions to fill, BDD with Gherkin and Python generated from it, and advanced
+testing (section 3, "Lessons 3 to 5"). Lessons 8 and 9 are still a plan.
 
 This is a class of its own and lives in `D:\workspace\tdd-class` (moved out of race-mini-comp on 2026-12-03). Reference for lesson 7: `tdd-class/actions_tdd` (GenomZ/actions_tdd).
 Slides are out of scope for now.
@@ -78,7 +80,9 @@ Tried with ipytest 0.14.2 and pytest 9.2:
 |---|---|
 | test functions, pytest's readable asserts, `pytest.raises` | the VS Code Testing panel: it does not see tests in notebooks (lesson 0 still shows it) |
 | an empty blank `____` is one red test with `NameError`, as in a file | coverage: cells have no source file, so pytest-cov reports nothing for them. Bonus lesson 13 stays files |
-| each `%%ipytest` cell runs only its own tests, so steps do not mix | discovery over files and folders, `conftest.py`, feature files: lessons 3 and 4 |
+| each `%%ipytest` cell runs only its own tests, so steps do not mix | discovery over files and folders, `conftest.py` across files |
+| fixtures, `capsys`, `monkeypatch`, `tmp_path`, `unittest.TestCase`, `%%ipytest -k`, `-m` (lesson 5) | |
+| pytest-bdd: `%%writefile x.feature` cells, `scenarios()`, Scenario Outline, tags (lesson 4), with the stand-in of `notebook_kit._connect_bdd` | |
 
 The file lessons: each step is a small folder, with a guide to read, a `.py` file with blanks, and the VS Code
 Testing panel. General decorators (lesson 9) may become a notebook too. Looking at the raw telegrams (6.1) became a
@@ -127,20 +131,46 @@ grew to 110 minutes). The timetable is in
 | 0 | Setup | install, pick the interpreter, open the Testing panel, run one green and one red test | 20 |
 | 1 | Testing | print vs `assert`; first test; reading a red test; edge cases (the tester in the bar: 0, -1, 999999999); catch a planted bug | 45 |
 | 2 | TDD | red-green-refactor: tests given for `add`, `subtract`; then write the test first for `multiply`; divide by zero; refactor safely | 60 |
-| 3 | BDD | read Gherkin; connect one feature; fill Given/When/Then; a new scenario; a Scenario Outline | 45 |
-| 4 | pytest toolbox | discovery, `-k`, `-x`, `--lf`; `approx`; `raises`; a fixture; `conftest.py`; `tmp_path`; coverage | 60 |
-| 5 | unittest | `TestCase`; assert methods; `setUp`; `assertRaises`; the same tests in pytest side by side; pytest runs both | 40 |
+| 3 | TDD with a test list (notebook, built) | the list as empty tests (all green: they lie); fill one test per step, red, code, green: MR, M+ the simple way, M+ the real way, M− as a new method, MC alone; a shared-history bug found by a test; `pytest.skip` for unwritten tests | 40 |
+| 4 | BDD (notebook, built) | Gherkin; connect a sentence to a step; `pytest-bdd generate` and fill in; `parsers.parse`; Scenario Outline with Examples; BDD first on the memory buttons; examples: Background, an error, tags | 50 |
+| 5 | Advanced testing (notebook, built) | fixtures; `approx` with `rel`; `raises(match=)`; `capsys`; `monkeypatch`; `Mock`; `tmp_path`; unittest side by side; `-k`, `-x` | 55 |
 | 6 | Water meter: a Sherlockina investigation | students write their own tests; see below | 90 |
 | 7 | pre-commit and GitHub Actions (3 notebooks) | see below | 110 |
 | 8 | pytest decorators | `parametrize` (shrinks the repetition of lessons 1 to 4); ids; `skip`, `skipif`; `xfail`; own markers; stacking | 45 |
 | 9 | General decorators (notebook) | functions are values; a wrapper; `@`; `functools.wraps`; `@timer`; `@retry`; a mini `parametrize` | 45 |
 | 10 | Allure setup guide (built) | Node and Allure 3 on Windows, macOS, Linux; first report; history works; VS Code task; fixes for common errors; Allure 2 for companies that use it; tools without a browser | 30 |
-| 11 | Allure on the calculator (notebook, built) | title, description, feature, severity, steps, a red test's failing step, text and picture attachments. BDD steps in the report: waits for lesson 3 | 45 |
+| 11 | Allure on the calculator (notebook, built) | title, description, feature, severity, steps, a red test's failing step, text and picture attachments. BDD steps in the report: open (lesson 4 is built) | 45 |
 | 12 | Allure on the water meter (2 notebooks, built) | 12a: the students' own case file of lesson 6 as a report, a matplotlib picture of the evidence next to each finding. 12b: history: the trap, the two settings, five days, a new day per run, flaky tests, what breaks the graph, no browser. Publish from GitHub Actions: open | 75 |
 | bonus 13 | How airplane software is tested (DO-178C) | trace tests to requirements; find the gap; statement and decision coverage; MC/DC; the paper (IEEE 11674104) | 30, or 5 to only mention it |
 
 `parametrize` waits for lesson 8 on purpose: students first feel the copy-paste it removes. Where `@pytest.fixture`
-appears in lesson 4, it is "type this line, lesson 8 explains the @".
+or `@given` appears in lessons 4 and 5, it is "type this line, lesson 9 explains the @".
+
+### Lessons 3 to 5 (built 2026-12-03)
+
+The owner asked for "some advanced testing", "a proper TDD lesson where we have empty test functions and we fill
+them", and "a lesson where we use Gherkin and generate Python test functions from it, and BDD examples", as
+notebooks wherever possible. The plan's lessons 3 (BDD), 4 (pytest toolbox) and 5 (unittest) became:
+
+| # | Notebook | Steps | Checks |
+|---|---|---|---|
+| 3 | `lessons/l03_test_list/lesson_3.ipynb` | 3.1 to 3.6, and 3.7 without a check | direct calls (as lessons 1 and 2); `Step.fill`: an empty test gets a [FAIL] "is still empty" of its own; the planted bugs run on a fresh class for every test, so the shared-list bug of 3.6 is caught only by a test that looks at the second calculator |
+| 4 | `lessons/l04_bdd/lesson_4.ipynb` | 4.1 to 4.5, examples without a check | `runner="pytest"`: the cells become `calculator_4_1.py`, `calculator_4_1.feature`, `test_4_1.py` in a temporary folder, and pytest-bdd runs them |
+| 5 | `lessons/l05_advanced/lesson_5.ipynb` | 5.1 to 5.8, "choose what runs" without a check | `runner="pytest"` (fixtures exist only while pytest runs) |
+
+Found while building:
+
+| Finding | Consequence |
+|---|---|
+| `scenarios()` and `@scenario` in a cell stop with `IndexError`: they read pytest's settings (`CONFIG_STACK`) when the cell runs, before pytest does | `start()` puts a stand-in at the bottom of that stack: features next to the notebook, tags as marks (`notebook_kit._connect_bdd`) |
+| pytest-bdd keeps every step in the notebook's names, so a later cell would see the steps of earlier cells | a `pre_run_cell` hook forgets them before every `%%ipytest` cell, as ipytest does with tests |
+| `pytest-bdd generate` writes `@when('I multiply <a> and <b>')` for a Scenario Outline; pytest-bdd 8 and newer match the sentence with the values filled in, so that step stays red | the lesson generates only plain scenarios and teaches `parsers.parse` for outlines; instructor notes |
+| A failing step shows pytest's own `call_fixture_func` first, in files as in notebooks | the lesson says to read from the `_ _ _` line down |
+| The second pytest run in a kernel warns that pytest-bdd was imported before its asserts could be rewritten | `-W ignore::pytest.PytestAssertRewriteWarning` in the notebooks' options |
+| `python -m pytest_bdd.scripts generate` prints nothing (no `__main__`) | `generate()` in the notebook calls pytest-bdd's own code; the guide gives the real command for a terminal |
+
+`%%writefile` cells write the feature files next to the notebook (git ignores `lessons/l04_bdd/*.feature`);
+`tools/notebooks/run.py` sets `TDD_NOTEBOOK_HOME`, so its runs write them into a temporary folder instead.
 
 ### Lesson 6, students write their own tests (2026-12-03)
 
@@ -309,7 +339,7 @@ notebooks and their helpers: `lessons/l07_github_actions/` (`lesson7.py` is `T`,
 | A | Tidy up: branch `rework`, layout, `legacy/`, environment, VS Code settings, checker | done; `pytest` from the root collects without errors |
 | B | **Pilot: lessons 0 to 2** (16 steps) | built and verified; lessons 1 and 2 redone as notebooks (2026-12-02); **waits for your verdict on the difficulty** |
 | B+ | Bonus lesson 13, DO-178C (4 steps) | built and verified; fits into the 45 spare minutes |
-| C | Lessons 3 to 5 | |
+| C | Lessons 3 to 5 | built and verified as notebooks (2026-12-03): TDD with a test list, BDD with generated steps, advanced testing; not taught yet |
 | D | Lesson 6 | verdict 2026-12-03: the original meter, students write their own tests, the teacher's examples and answers separate; rebuilt and verified the same day. The repaired version is in `legacy/l06_repaired_meter/` |
 | E | Lesson 7, tried on a real throwaway GitHub repository | built and verified locally (2026-12-02), with a local stand-in for GitHub; **the run on github.com is still missing** (needs your OK to create a public test repository) |
 | F | Lessons 8 and 9 | |
@@ -321,7 +351,7 @@ Phase B is a stop: the style is settled there before ten more lessons copy it.
 
 | # | Question | Answer |
 |---|---|---|
-| 1 | `.py` files with guides, notebooks only for 6.1 and lesson 9 | yes (2026-11-24). Changed 2026-12-02: lessons 1 and 2 (the calculator tests) are notebooks with ipytest; 2026-12-03: lesson 0 (setup, installing pytest) is a notebook too; lesson 13 stays files, because coverage does not work on notebook cells |
+| 1 | `.py` files with guides, notebooks only for 6.1 and lesson 9 | yes (2026-11-24). Changed 2026-12-02: lessons 1 and 2 (the calculator tests) are notebooks with ipytest; 2026-12-03: lesson 0 (setup, installing pytest) is a notebook too; lesson 13 stays files, because coverage does not work on notebook cells; 2026-12-03, later: "notebooks wherever possible", so lessons 3 to 5 are notebooks, BDD included |
 | 2 | Hours | 16 with 2 of lunch (2026-11-24). Two days? |
 | 3 | Where the clone lives | `tdd-class`; nothing to do with race-mini-comp (2026-11-24). Moved to `D:\workspace\tdd-class` and pushed to `main` of GenomZ/DSR-TDD-BCP (2026-12-03) |
 | 4 | Reference for lesson 7 | `actions_tdd` (2026-11-24) |

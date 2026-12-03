@@ -8,7 +8,7 @@
 
 In VS Code: open a file of the step and press Ctrl+Shift+B (Mac: Cmd+Shift+B).
 
-Lessons 1 and 2 are notebooks. There, check("1.3") in the notebook checks the cells as you ran them; check.py checks
+Lessons 1 to 5 are notebooks. There, check("1.3") in the notebook checks the cells as you ran them; check.py checks
 the SAVED notebook, and --reset puts the cells of one step back (the whole notebook for --reset 1).
 """
 

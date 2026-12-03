@@ -10,9 +10,9 @@ pilot has been taught once.
 | 0 Get ready | 20 | 7 pre-commit, GitHub Actions, docs (3 notebooks) | 110 |
 | 1 Testing | 45 | 8 pytest decorators | 45 |
 | 2 TDD | 60 | 9 General decorators | 45 |
-| 3 BDD | 45 | 10 Allure setup | 30 |
-| 4 pytest toolbox | 60 | 11 Allure on the calculator | 45 |
-| 5 unittest | 40 | 12 Allure on the water meter | 75 |
+| 3 TDD with a test list | 40 | 10 Allure setup | 30 |
+| 4 BDD | 50 | 11 Allure on the calculator | 45 |
+| 5 Advanced testing | 55 | 12 Allure on the water meter | 75 |
 | 6 Water meter | 90 | Open: DO-178C in 5 minutes, questions | 10 |
 | Breaks | 60 | Breaks | 60 |
 | **Together** | **420** | **Together** | **420** |
@@ -37,7 +37,8 @@ Students do not need these. Each takes 5 to 10 minutes.
 * **Notebook and file.** Lessons 1 and 2 are notebooks: `%%ipytest` (the package ipytest) runs pytest on the tests of
   one cell. The Testing panel does not see them. To show that it is the same pytest, paste the tests cell of step 1.3
   into a file `test_demo.py` next to a `calculator_demo.py` with the calculator cell, add
-  `from calculator_demo import Calculator`, and run it in the Testing panel. From lesson 3 on, tests live in files again.
+  `from calculator_demo import Calculator`, and run it in the Testing panel. Lessons 3 to 5 are notebooks too; from
+  lesson 6 on, tests live in files.
 * **"has not run yet".** The check reads the cells as they were last run in this kernel. After a kernel restart, or
   when a student only edited a cell, it says so: run the cells of the step again.
 
@@ -49,7 +50,59 @@ Students do not need these. Each takes 5 to 10 minutes.
   it is triangulation.
 * **`pytest.raises(Exception)` is too wide.** Type it in step 2.5: green even before the code is written, because
   `ZeroDivisionError` is an `Exception` too. The check refuses it.
-* **`match=`**: `pytest.raises(ValueError, match="divide by zero")`.
+* **`match=`**: `pytest.raises(ValueError, match="divide by zero")`. Lesson 5, step 5.3, makes it a step.
+
+### Lesson 3, TDD with a test list
+
+* **What is new against lesson 2:** students write whole test bodies (2 to 4 lines, each given in a table), starting
+  from an empty test function with a name and a docstring. Each step is one item of the list: test, red, code, green.
+* **The empty list is green** (the first cell of the notebook): five PASSED for a calculator without a memory. Ask the
+  room why before you explain. The check has its own [FAIL] for an empty test ("is still empty"), before it plants bugs.
+* **The fix for lying lists**, step 3.7: `pytest.skip("not written yet")` in each empty test shows SKIPPED. Strong
+  students can also use `@pytest.mark.skip` (lesson 8) or `raise NotImplementedError` (the pytest-bdd way, lesson 4).
+* **Fake it, then make it** (3.2 to 3.3): `self.memory = number` is green on purpose; the next test of the list breaks
+  it. Same idea as triangulation in step 2.3, now driven by the list.
+* **The shared history** (3.6) is the classic Python trap: a list written in the class body is one list for all
+  objects. Run the tests cell twice without running the calculator cell: the colleague's own test turns red too, as
+  the list keeps growing. The check plants this bug on a fresh class for every test, so a test that only looks at the
+  first calculator is refused.
+
+### Lesson 4, BDD
+
+* **pytest-bdd in a notebook needs help.** `scenarios()` and `@scenario` read pytest's settings when the cell runs,
+  and pytest only runs after the cell, so they stop with `IndexError`. `start("lesson_4")` puts a stand-in for those
+  settings in place and makes every `%%ipytest` cell forget the steps of earlier cells (`tools/notebook_kit.py`,
+  `_connect_bdd`). In `.py` files none of this is needed.
+* **Feature files are real files:** `%%writefile calculator_4_1.feature` writes them next to the notebook; git ignores
+  them. Open one in VS Code: the recommended extension *Cucumber (Gherkin) Full Support* colours it.
+* **`generate("x.feature")`** prints what `pytest-bdd generate x.feature` prints. Show the real command once in a
+  terminal (with the `.venv` active), from `lessons/l04_bdd` after running the notebook:
+  `pytest-bdd generate calculator_4_2.feature`. Also `pytest --generate-missing --feature calculator_4_3.feature`
+  on a file of steps.
+* **Generated code for a Scenario Outline is not ready:** it writes `@when('I multiply <a> and <b>')`, but pytest-bdd 8
+  and newer match the sentence with the numbers filled in. Use `parsers.parse` (step 4.3), as the lesson does. Good
+  question for strong students: generate step 4.4's feature and see why it stays red.
+* **The long red output** of a failing step (pytest's `call_fixture_func`) is the same in files; the lesson tells
+  students to read from the `_ _ _` line down.
+* **BDD is about talking.** If there is time: let pairs write a feature for a calculator wish (percent, square root)
+  without Python, swap, and let the other pair generate and implement it.
+
+### Lesson 5, advanced testing
+
+* **Every step is one tool**, with 1 or 2 blanks. The checks run real pytest on the cells as files (fixtures exist only
+  while pytest runs), so a check takes 2 to 4 seconds.
+* **Fixtures in a notebook** live in the cell; each tests cell defines `calc` again. In a project they live in
+  `conftest.py`: show it live with two test files in a folder.
+* **`0.1 + 0.2`** (5.2) is worth a minute on the board: binary fractions. `rel=0.01` prepares the 10% tolerance of
+  lesson 6.
+* **monkeypatch or Mock** (5.5, 5.6): monkeypatch undoes the swap after the test; `calc.rate = Mock(...)` on a fresh
+  calculator needs no undo. `monkeypatch.setattr("module.function", fake)` and `monkeypatch.setenv` are the next
+  things to show. The teacher's water meter examples use monkeypatch on the meter's clock (example 10); don't show
+  that one before lesson 6 is over.
+* **unittest** (5.8) is there because lesson 7's reference project (`actions_tdd`) uses it. unittest sorts its tests by
+  name: `test_divide_by_zero` runs before `test_subtract`.
+* **Not in the lesson:** coverage (bonus lesson 13 has it; it does not work on notebook cells), `parametrize`
+  (lesson 8), `conftest.py` across files, `--lf` (the notebooks run without pytest's cache).
 
 ### Lesson 6, the water meter
 
@@ -153,13 +206,13 @@ Students do not need these. Each takes 5 to 10 minutes.
   `A.trend()` draws the history with matplotlib. pytest-md-report 0.8.0 printed its table but wrote no file with
   `--md-report-output` when tried; pytest-html, pytest-json-report, pytest-reportlog and JUnit XML all worked with
   pytest 9.2.
-* **Not built yet:** BDD steps in the report (waits for lesson 3, and `allure-pytest-bdd` clashes with
+* **Not built yet:** BDD steps in the report (lesson 4 is built now, but `allure-pytest-bdd` clashes with
   `allure-pytest`: `-p no:allure_pytest_bdd`), and publishing the report with its history from GitHub Actions.
 
 ### Bonus lesson 13, DO-178C
 
 * **No time? Five minutes are enough:** open the guide, show the table of levels, say the three ideas below it, point to
-  the paper at the end. It fits well right after the water meter (certification) or after coverage in lesson 4.
+  the paper at the end. It fits well right after the water meter (certification).
 * **100% is not enough**, live: step 13.3 without and with `--cov-branch`: 100%, then 88%.
 * **MC/DC on paper**: write the 8 combinations of `gear_up and (low or slow)` on the board, let students cross out rows
   until 4 are left.

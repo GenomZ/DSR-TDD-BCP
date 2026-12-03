@@ -40,6 +40,11 @@ class Step:
     shared: tuple[str, ...] = ()              # files of the lesson folder (not the step) the tests import
     # (ok, what, hint) for other properties. Gets the step folder, or {cell name: text} for a notebook step.
     extra: Callable[..., list[tuple[bool, str, str]]] | None = None
+    # Notebook steps only. fill: tests the student writes from an empty function, {test name: hint while it is still
+    # empty} (an empty test is green, so it gets a [FAIL] of its own). runner: "call" runs the test functions
+    # directly (fast); "pytest" writes the cells as files and runs pytest on them, for fixtures and pytest-bdd.
+    fill: dict[str, str] = field(default_factory=dict)
+    runner: str = "call"
 
     @property
     def number(self) -> str:
@@ -74,8 +79,8 @@ STEPS: tuple[Step, ...] = (
          hints={"test_this_one_is_red": "2 + 2 is 4: change the number on the right"}),
 )
 
-# ---------------------------------------------------------------------------------------------- lessons 1 and 2, notebooks
-# Lessons 1 and 2 are notebooks (tools/notebooks/src/lesson_1.py, lesson_2.py). check("1.3") in the notebook and
+# ---------------------------------------------------------------------------------------------- lessons 1 to 5, notebooks
+# Lessons 1 to 5 are notebooks (tools/notebooks/src/lesson_1.py to lesson_5.py). check("1.3") in the notebook and
 # python check.py 1.3 check them with tools/notebook_kit.py, by the same rules. A "file" here is the name of a cell
 # ("calculator_1_3.py", "test_1_3.py"); the folder only names the step.
 NOTEBOOK_STEPS: tuple[Step, ...] = (
@@ -175,6 +180,199 @@ NOTEBOOK_STEPS: tuple[Step, ...] = (
          ),
          hidden="def test_hidden():\n    assert Calculator().power(3, 2) == 9\n",
          hidden_hint="power must work for all numbers: a ** b"),
+
+    # ------------------------------------------------------------------------------------------ lesson 3, a test list
+    # Every step hands out an empty test (fill): an empty test is green, so it gets a [FAIL] of its own.
+    Step("3.1", "l03_test_list/step_1", "The first test of the list",
+         fill={"test_memory_starts_at_zero": "replace the line # YOUR CODE with two lines: calc = Calculator() and "
+                                             "assert calc.memory_recall() == 0"},
+         hints={"test_memory_starts_at_zero": "a new calculator must give 0: in the calculator cell, self.memory = 0 "
+                                              "instead of None. Run that cell again"},
+         mutants=(
+             Mutant(_calc("3_1"), "self.memory = 0", "self.memory = None", "a new memory holds nothing (None)",
+                    "the test must end with: assert calc.memory_recall() == 0"),
+         )),
+    Step("3.2", "l03_test_list/step_2", "M+: the simplest code that works",
+         fill={"test_memory_add": "replace the line # YOUR CODE with the three lines of the table: calc = Calculator(), "
+                                  "calc.memory_add(5), assert calc.memory_recall() == 5"},
+         hints={"test_memory_add": "M+ 5 must leave 5 in the memory: in memory_add, replace pass with "
+                                   "self.memory = number",
+                "test_memory_starts_at_zero": "this test was green in step 3.1: is self.memory = 0 still in __init__?"},
+         mutants=(
+             Mutant(_calc("3_2"), "self.memory = number", "pass", "M+ does nothing",
+                    "after calc.memory_add(5), the test must check: assert calc.memory_recall() == 5"),
+         ),
+         hidden="def test_hidden():\n    calc = Calculator()\n    calc.memory_add(7)\n    assert calc.memory_recall() == 7\n",
+         hidden_hint="M+ must work for every number: self.memory = number"),
+    Step("3.3", "l03_test_list/step_3", "M+ twice: the next test forces the real code",
+         fill={"test_memory_add_adds_up": "four lines: calc = Calculator(), calc.memory_add(5), calc.memory_add(3), "
+                                          "assert calc.memory_recall() == 8"},
+         hints={"test_memory_add_adds_up": "the memory must keep what was there: self.memory = self.memory + number",
+                "test_memory_add": "M+ 5 on a new calculator must still give 5: self.memory = self.memory + number"},
+         mutants=(
+             Mutant(_calc("3_3"), "self.memory = self.memory + number", "self.memory = number",
+                    "M+ forgets what was in the memory", "M+ 5, then M+ 3, then check that MR gives 8"),
+         ),
+         hidden="def test_hidden():\n    calc = Calculator()\n    for n in (1, 2, 3):\n        calc.memory_add(n)\n"
+                "    assert calc.memory_recall() == 6\n",
+         hidden_hint="M+ adds to what is there: self.memory = self.memory + number"),
+    Step("3.4", "l03_test_list/step_4", "M-: red, because the method is missing",
+         fill={"test_memory_subtract": "four lines: calc = Calculator(), calc.memory_add(10), calc.memory_subtract(4), "
+                                       "assert calc.memory_recall() == 6"},
+         hints={"test_memory_subtract": "write the method memory_subtract into the calculator cell (see the box "
+                                        "under the red test), then run that cell again"},
+         mutants=(
+             Mutant(_calc("3_4"), "self.memory = self.memory - number", "self.memory = self.memory + number",
+                    "M- adds instead", "M+ 10, M- 4, then check that MR gives 6"),
+         ),
+         hidden="def test_hidden():\n    calc = Calculator()\n    calc.memory_subtract(5)\n    assert calc.memory_recall() == -5\n",
+         hidden_hint="M- takes the number away from what is there: self.memory = self.memory - number"),
+    Step("3.5", "l03_test_list/step_5", "MC, on your own",
+         fill={"test_memory_clear": "four lines: calc = Calculator(), calc.memory_add(7), calc.memory_clear(), "
+                                    "assert calc.memory_recall() == 0"},
+         hints={"test_memory_clear": "write the method memory_clear into the calculator cell: def memory_clear(self): "
+                                     "and inside it self.memory = 0. Run that cell again"},
+         mutants=(
+             Mutant(_calc("3_5"), '"""MC: set the memory back to 0."""\n        self.memory = 0',
+                    '"""MC: set the memory back to 0."""\n        pass', "MC does nothing",
+                    "M+ 7, then MC, then check that MR gives 0"),
+         ),
+         hidden="def test_hidden():\n    calc = Calculator()\n    calc.memory_add(3)\n    calc.memory_clear()\n"
+                "    calc.memory_add(2)\n    assert calc.memory_recall() == 2\n",
+         hidden_hint="MC sets the memory to 0, and M+ still works after it"),
+    Step("3.6", "l03_test_list/step_6", "A test from the list finds a real bug",
+         fill={"test_each_calculator_has_its_own_history": "four lines: first = Calculator(), second = Calculator(), "
+                                                           "first.add(2, 3), assert second.history == []"},
+         hints={name: "delete the line history = [] from the class, write self.history = [] in __init__, then run "
+                      "the calculator cell and the tests cell again"
+                for name in ("test_each_calculator_has_its_own_history", "test_history_remembers_results")},
+         mutants=(
+             Mutant(_calc("3_6"),
+                    'def __init__(self):\n        """Runs once for every new calculator, when you write Calculator()."""\n'
+                    '        self.memory = 0\n        self.history = []',
+                    'history = []\n\n    def __init__(self):\n        """Runs once for every new calculator, when you '
+                    'write Calculator()."""\n        self.memory = 0',
+                    "all calculators share one history (the bug)",
+                    "make two calculators, add with the first one, and check that the history of the second one "
+                    "is still []"),
+         ),
+         hidden="def test_hidden():\n    calc = Calculator()\n    calc.add(1, 1)\n    calc.add(2, 2)\n"
+                "    assert calc.history == [2, 4]\n",
+         hidden_hint="the history is still a list that add appends to: self.history = []"),
+
+    # ------------------------------------------------------------------------------------------ lesson 4, BDD
+    # runner="pytest": the cells become calculator_4_1.py, calculator_4_1.feature and test_4_1.py in a temporary
+    # folder, and pytest-bdd runs them as in a project.
+    Step("4.1", "l04_bdd/step_1", "From a sentence to a test", runner="pytest",
+         given=("calculator_4_1.feature", _calc("4_1")),
+         hints={"test_add_two_numbers": "the sentence of @then must be exactly the Then sentence of the feature, "
+                                        "the result is 5, and the assert compares with 5"},
+         mutants=(
+             Mutant(_calc("4_1"), "return a + b", "return a * b", "add multiplies instead",
+                    "the then step must check: assert result == 5"),
+         )),
+    Step("4.2", "l04_bdd/step_2", "Let pytest-bdd write the Python", runner="pytest",
+         given=("calculator_4_2.feature", _calc("4_2")),
+         hints={"test_multiply_two_numbers": "make the steps as in the table: target_fixture in @given and @when, "
+                                             "calc and result in the brackets, no raise NotImplementedError left"},
+         mutants=(
+             Mutant(_calc("4_2"), "return a * b", "return a + b", "multiply adds instead",
+                    "the then step must check: assert result == 21"),
+         )),
+    Step("4.3", "l04_bdd/step_3", "Numbers in sentences", runner="pytest",
+         given=("calculator_4_3.feature", _calc("4_3")),
+         hints={name: "use the numbers from the sentence: calc.add(a, b), and assert result == expected"
+                for name in ("test_add_two_numbers", "test_add_a_negative_number", "test_add_zeros")},
+         mutants=(
+             Mutant(_calc("4_3"), "return a + b", "return abs(a) + abs(b)", "add forgets the minus signs",
+                    "the then step must compare with the number from the sentence: assert result == expected"),
+             Mutant(_calc("4_3"), "return a + b", "return a + b or 1", "add never gives 0",
+                    "the then step must compare with the number from the sentence: assert result == expected"),
+         )),
+    Step("4.4", "l04_bdd/step_4", "One scenario, many examples", runner="pytest",
+         given=("test_4_4.py", _calc("4_4")),
+         hints={"test_multiply_two_numbers": "check your new rows of the table: 0 times 5 is 0, -2 times 4 is -8. "
+                                             "Run the feature cell again, then the steps cell"},
+         mutants=(
+             Mutant(_calc("4_4"), "return a * b", "return abs(a * b)", "multiply forgets the minus sign",
+                    "add the row | -2 | 4 | -8 | to the table"),
+             Mutant(_calc("4_4"), "return a * b", "return a * b or 1", "multiply never gives 0",
+                    "add the row | 0 | 5 | 0 | to the table"),
+         )),
+    Step("4.5", "l04_bdd/step_5", "BDD first: a new wish of the customer", runner="pytest",
+         given=("calculator_4_5.feature",),
+         hints={"no tests": "copy everything generate printed (below the $ line) into the steps cell, below its "
+                            "first line, and run that cell",
+                "test_m_adds_up": "fill in the steps as in the table, then write the memory into the calculator cell "
+                                  "and run both cells again"},
+         mutants=(
+             Mutant(_calc("4_5"), "self.memory = self.memory + number", "self.memory = number",
+                    "M+ forgets what was in the memory", "the then step must check: assert calc.memory_recall() == 8"),
+         )),
+
+    # ------------------------------------------------------------------------------------------ lesson 5, advanced
+    # runner="pytest": fixtures (calc, capsys, monkeypatch, tmp_path) only exist while pytest runs.
+    Step("5.1", "l05_advanced/step_1", "Fixtures: a new calculator for every test", runner="pytest",
+         given=(_calc("5_1"),),
+         hints={"test_memory_starts_at_zero": "ask for the fixture, def test_memory_starts_at_zero(calc):, and a new "
+                                              "memory holds 0"},
+         mutants=(
+             Mutant(_calc("5_1"), "self.memory = 0", "self.memory = 5", "a new calculator starts with 5 in its memory",
+                    "the test must check: assert calc.memory_recall() == 0"),
+         )),
+    Step("5.2", "l05_advanced/step_2", "Numbers with a dot: pytest.approx", runner="pytest",
+         given=(_calc("5_2"),),
+         hints={"test_add_tenths": "pytest.approx(0.3)", "test_divide_by_three": "pytest.approx(0.333, rel=0.01)"},
+         mutants=(
+             Mutant(_calc("5_2"), "return a + b", "return round(a + b)", "add rounds to whole numbers",
+                    "the first test must compare with pytest.approx(0.3)"),
+             Mutant(_calc("5_2"), "return a / b", "return round(a / b, 1)", "divide rounds to one decimal",
+                    "rel=0.01 means 1%: a wider tolerance lets 0.3 pass for 0.333"),
+         )),
+    Step("5.3", "l05_advanced/step_3", "The right error, with the right message", runner="pytest",
+         given=(_calc("5_3"),),
+         hints={"test_divide_by_zero": 'match="Cannot divide by zero", exactly as in the calculator'},
+         mutants=(
+             Mutant(_calc("5_3"), 'raise ValueError("Cannot divide by zero")', 'raise ValueError("Error 17")',
+                    "divide gives a message nobody understands", 'match= must hold the message: "Cannot divide by zero"'),
+         )),
+    Step("5.4", "l05_advanced/step_4", "Test what is printed: capsys", runner="pytest",
+         given=(_calc("5_4"),),
+         hints={"test_show": 'show(5) prints = 5 and a line break: "= 5\\n" (with the quotes)'},
+         mutants=(
+             Mutant(_calc("5_4"), 'print(f"= {number}")', 'print(f"= {number + 1}")', "show prints a wrong number",
+                    'compare the printed text with exactly "= 5\\n"'),
+         )),
+    Step("5.5", "l05_advanced/step_5", "A fake instead of the internet: monkeypatch", runner="pytest",
+         given=(_calc("5_5"),),
+         hints={"test_convert": 'replace the method "rate" (in quotes); 10 euro at a rate of 4 are 40'},
+         mutants=(
+             Mutant(_calc("5_5"), "return amount * self.rate(currency)", "return amount / self.rate(currency)",
+                    "convert divides by the rate", "10 times the fake rate 4 is 40"),
+         )),
+    Step("5.6", "l05_advanced/step_6", "A fake that remembers: Mock", runner="pytest",
+         given=(_calc("5_6"),),
+         hints={"test_convert_asks_for_the_currency": 'convert(10, "EUR") must ask for "EUR"'},
+         mutants=(
+             Mutant(_calc("5_6"), "self.rate(currency)", 'self.rate("USD")', "convert always asks for dollars",
+                    'assert_called_once_with("EUR")'),
+         )),
+    Step("5.7", "l05_advanced/step_7", "Files, without a mess: tmp_path", runner="pytest",
+         given=(_calc("5_7"),),
+         hints={"test_save_memory": 'after M+ 42 the file holds the text "42" (with the quotes)'},
+         mutants=(
+             Mutant(_calc("5_7"), "path.write_text(str(self.memory))", 'path.write_text("0")',
+                    "save_memory always writes 0", 'compare what the file holds with "42"'),
+         )),
+    Step("5.8", "l05_advanced/step_8", "unittest: the other way to write tests", runner="pytest",
+         given=(_calc("5_8"),),
+         hints={"test_subtract": "10 - 5 is 5", "test_divide_by_zero": "self.assertRaises(ValueError)"},
+         mutants=(
+             Mutant(_calc("5_8"), "return a - b", "return a + b", "subtract adds instead",
+                    "assertEqual(self.calc.subtract(10, 5), 5)"),
+             Mutant(_calc("5_8"), "if b == 0:", "if False:", "divide forgets to check for zero",
+                    "assertRaises(ValueError): the exact error, not Exception"),
+         )),
 )
 
 STEPS += (
@@ -223,7 +421,8 @@ STEPS = tuple(sorted(STEPS, key=lambda s: tuple(int(x) for x in s.id.split("."))
 
 ALL_STEPS = tuple(sorted(STEPS + NOTEBOOK_STEPS, key=lambda s: tuple(int(x) for x in s.id.split("."))))
 BY_ID = {s.id: s for s in ALL_STEPS}
-LESSON_FOLDERS = {"0": "l00_setup", "1": "l01_testing", "2": "l02_tdd", "13": "l13_bonus_do178c"}
+LESSON_FOLDERS = {"0": "l00_setup", "1": "l01_testing", "2": "l02_tdd", "3": "l03_test_list", "4": "l04_bdd",
+                  "5": "l05_advanced", "13": "l13_bonus_do178c"}
 
 
 def find(name: str) -> list[Step]:

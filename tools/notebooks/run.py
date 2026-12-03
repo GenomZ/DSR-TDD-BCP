@@ -163,6 +163,7 @@ def run_all(only: str | None = None, sides=("student", "solution", "red"), show:
                 "TDD_PLAYGROUND": str(base / "my-calculator"),
                 "TDD_FAKE_GITHUB": str(base / "github"),
                 "TDD_ALLURE_HOME": str(base / "allure"),     # lessons 11 and 12: Allure folders, no browser
+                "TDD_NOTEBOOK_HOME": str(base / "notebook"), # lessons 1 to 5: what cells write (lesson 4: .feature)
                 "GIT_AUTHOR_NAME": "Class Robot", "GIT_AUTHOR_EMAIL": "robot@example.com",
                 "GIT_COMMITTER_NAME": "Class Robot", "GIT_COMMITTER_EMAIL": "robot@example.com",
                 "PYTHONDONTWRITEBYTECODE": "1",

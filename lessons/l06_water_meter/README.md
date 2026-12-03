@@ -37,6 +37,7 @@ The **certification requirements**, from the factory:
 | `water_meter.py` | the lab: `record_telegrams(duration_minutes)` switches the receiver on and gives back the telegrams that arrived, as a list of text. **Do not read it**: it spoils the mystery |
 | `test_water_meter.py` | your case file in code. It has the requirements, a `TODO`, and the line that imports the lab |
 | [case_file.md](case_file.md) | your notes: one line per clue |
+| [examples/](examples/README.md) | stuck? Three starts: plain pytest, pytest's decorators and parametrize, the same with Allure |
 
 ## How a detective works
 

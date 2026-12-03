@@ -1,3 +1,7 @@
 {
-    "recommendations": ["ms-python.python", "ms-toolsai.jupyter"]
+    "recommendations": [
+        "ms-python.python",
+        "ms-toolsai.jupyter",
+        "alexkrechik.cucumberautocomplete"
+    ]
 }

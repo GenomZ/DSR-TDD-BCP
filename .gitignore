@@ -22,3 +22,7 @@ docs/build/
 
 # lesson 7: every student's own repository, made by the notebooks (a git repository of its own)
 my-calculator/
+
+# lesson 4: the feature files that the notebook cells write (%%writefile) next to the notebook
+lessons/l04_bdd/*.feature
+solutions/l04_bdd/*.feature
