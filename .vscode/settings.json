@@ -1,0 +1,10 @@
+{
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["lessons"],
+    "python.testing.autoTestDiscoverOnSaveEnabled": true,
+    "python.terminal.activateEnvironment": true,
+    "jupyter.notebookFileRoot": "${fileDirname}",
+    "files.exclude": { "**/__pycache__": true, "**/.pytest_cache": true },
+    "workbench.editorAssociations": { "*.md": "vscode.markdown.preview.editor" }
+}

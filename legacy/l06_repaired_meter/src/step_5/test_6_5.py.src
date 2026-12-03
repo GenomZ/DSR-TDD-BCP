@@ -1,0 +1,11 @@
+"""Case 6.5: a Mobile telegram every minute, 10% tolerance? (requirement R3)"""
+
+from meter_lab import gaps, mobile, record_telegrams
+
+
+def test_mobile_telegrams_54_to_66_seconds_apart():
+    telegrams = record_telegrams(minutes=1440)
+    times = [time for time, volume in mobile(telegrams)]
+    wrong = [f"{time} +{seconds:.0f} s" for time, seconds in gaps(times)
+             if not («54» <= seconds <= «66»)]                     # YOUR CODE: the shortest and the longest gap allowed
+    assert wrong == []

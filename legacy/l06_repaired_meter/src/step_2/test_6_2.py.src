@@ -1,0 +1,15 @@
+"""Case 6.2: does the meter always say OK? (requirement R2)"""
+
+from meter_lab import record_telegrams, static
+
+
+def test_status_is_ok_for_one_hour():
+    telegrams = record_telegrams(minutes=60)
+    not_ok = [str(time) for time, status in static(telegrams) if status != «"OK"»]   # YOUR CODE: the status R2 wants
+    assert not_ok == []
+
+
+def test_status_is_ok_for_one_day():
+    telegrams = record_telegrams(minutes=«1440»)         # YOUR CODE: the minutes in one day
+    not_ok = [str(time) for time, status in static(telegrams) if status != "OK"]
+    assert not_ok == []

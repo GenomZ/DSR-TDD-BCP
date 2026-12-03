@@ -1,0 +1,2 @@
+# Every text file is stored with Linux line breaks, on Windows and Mac too (GitHub runs Linux).
+* text=auto eol=lf

@@ -1,0 +1,24 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# reports and history are made by running the lessons
+allure-results/
+allure-report/
+allure-report-classic/
+allure-history.jsonl
+# lessons 11 and 12: the Allure folder of each notebook (settings, results, history, report)
+lessons/*/allure-1*/
+node_modules/
+
+# built documentation
+docs/build/
+*.bak
+
+# lesson 7: every student's own repository, made by the notebooks (a git repository of its own)
+my-calculator/

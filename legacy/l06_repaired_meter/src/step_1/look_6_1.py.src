@@ -1,0 +1,17 @@
+"""Case 6.1: look at the evidence. Run this file."""
+
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))     # given: finds meter_lab.py, one folder up
+
+from meter_lab import mobile, record_telegrams, static
+
+telegrams = record_telegrams(minutes=«60»)            # YOUR CODE: record one hour: how many minutes?
+
+for telegram in telegrams[:3]:                        # the first 3 telegrams
+    print(telegram)
+
+print("Telegrams in one hour:", len(telegrams))
+print("Mobile telegrams:", len(mobile(telegrams)))
+print("Static telegrams:", len(«static(telegrams)»))   # YOUR CODE: like the line above, for the Static ones

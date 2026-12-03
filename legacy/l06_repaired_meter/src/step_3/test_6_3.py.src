@@ -1,0 +1,10 @@
+"""Case 6.3: a Static telegram every hour? (requirement R1)"""
+
+from meter_lab import record_telegrams, static
+
+
+def test_a_static_telegram_in_every_hour():
+    telegrams = record_telegrams(minutes=1440)
+    hours = [time.hour for time, status in static(telegrams)]       # the hours in which a Static telegram arrived
+    missing = [hour for hour in range(24) if «hour not in hours»]   # YOUR CODE: the hour is not in hours
+    assert missing == []

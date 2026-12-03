@@ -1,0 +1,36 @@
+"""Case 6.7: the same five tests, after the lab has been fixed."""
+
+from meter_lab import START, gaps, mobile, record_telegrams, static
+
+
+def one_day():
+    return record_telegrams(minutes=1440, lab=«"test lab"⇒"shield box"»)    # YOUR CODE: which lab?
+
+
+def test_r2_status_is_ok():
+    not_ok = [str(time) for time, status in static(one_day()) if status != "OK"]
+    assert not_ok == []
+
+
+def test_r1_a_static_telegram_in_every_hour():
+    hours = [time.hour for time, status in static(one_day())]
+    missing = [hour for hour in range(24) if hour not in hours]
+    assert missing == []
+
+
+def test_r1_no_static_telegram_twice():
+    hours = [time.hour for time, status in static(one_day())]
+    twice = [hour for hour in range(24) if hours.count(hour) > 1]
+    assert twice == []
+
+
+def test_r3_mobile_telegrams_54_to_66_seconds_apart():
+    times = [time for time, volume in mobile(one_day())]
+    wrong = [f"{time} +{seconds:.0f} s" for time, seconds in gaps(times) if not (54 <= seconds <= 66)]
+    assert wrong == []
+
+
+def test_r5_flow_is_10_per_minute():
+    time, volume = mobile(one_day())[-1]
+    minutes = (time - START).total_seconds() / 60
+    assert round(volume / minutes, 1) == 10.0

@@ -1,0 +1,229 @@
+"""The water meter lab: it records the radio telegrams of the meter under test.
+
+    from meter_lab import record_telegrams, mobile, static, START
+
+    telegrams = record_telegrams(minutes=60)        # one hour, from Monday 9:00
+    for time, volume in mobile(telegrams):          # the Mobile telegrams: when, and how many dm3 so far
+        ...
+    for time, status in static(telegrams):          # the Static telegrams: when, and "OK" or not
+        ...
+    for time, seconds in gaps(times):               # every time, and the seconds until the next one
+        ...
+
+The same arguments always give the same recording, on every computer.
+"""
+
+from __future__ import annotations
+
+import random
+from datetime import datetime, timedelta
+
+START = datetime(2026, 12, 7, 9, 0, 0)          # every recording starts on Monday at 9:00
+FORMAT = "%Y-%m-%d %H:%M:%S"
+
+
+def record_telegrams(minutes, lab="test lab", seed=1):
+    """Switch the receiver on at START, wait the given number of minutes, return what arrived (a list of str).
+
+    seed=None gives a different recording every time.
+    """
+    if seed is None:
+        seed = random.randrange(10**9)
+    return _record(minutes, LABS[lab], seed)
+
+
+def mobile(telegrams):
+    """[(time, volume)] of the Mobile telegrams: time is a datetime, volume a float in dm3."""
+    found = []
+    for telegram in telegrams:
+        if telegram.startswith("Mobile"):
+            time, volume = telegram[len("Mobile telegram at "):].split(" Volume: ")
+            found.append((datetime.strptime(time, FORMAT), float(volume)))
+    return found
+
+
+def static(telegrams):
+    """[(time, status)] of the Static telegrams: time is a datetime, status a str such as "OK"."""
+    found = []
+    for telegram in telegrams:
+        if telegram.startswith("Static"):
+            time, status = telegram[len("Static telegram at "):].split(" STATUS: ")
+            found.append((datetime.strptime(time, FORMAT), status))
+    return found
+
+
+def gaps(times):
+    """[(time, seconds until the next time)] for a list of datetimes. The last time has no next one."""
+    return [(before, (after - before).total_seconds()) for before, after in zip(times, times[1:])]
+
+
+if __name__ == "__main__":
+    for line in record_telegrams(minutes=60):
+        print(line)
+
+# =====================================================================================================================
+# NO PEEKING BELOW THIS LINE DURING CLASS!!!!!!!
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+# I'M SERIOUS!!!!!!!!!!
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+# I WILL SEE YOU SCROLLING THAT FAR!
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+# LAST WARNING!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+# OK. You are a patient one.
+#
+# THE FULL SCENARIO. The meter works well. The test lab does not.
+#
+# Finding 1 (case 6.2). Every day at 13:00 the meter reports ERROR. Everybody leaves the lab for lunch at the same
+#   time and the doors, the lift and the people disturb the meter. (Bonus points for guessing the reason.)
+# Finding 2 (case 6.3). About 30% of the Static telegrams never arrive. The radio is full of telegrams from other
+#   meters: a new batch from the production line is tested in the same room. Fix: a shield box (a Faraday cage, a
+#   metal box that keeps all other radio signals out). The 00:00 telegram is lost for another reason: finding 4.
+# Finding 3 (case 6.4). The receiver gateway sometimes passes on a Static telegram twice. A bug in the gateway's
+#   firmware: report it to the gateway's developers.
+# Finding 4 (case 6.5). Every night after midnight the IT department restarts the lab's network automatically. The
+#   gateway loses power, and for 5 to 10 minutes no telegram arrives. The meter is fine: its volume goes on counting.
+# Finding 5 (case 6.6). The flow is 9.9 dm3 per minute, not 10. From the telegrams alone you cannot tell a leak in the
+#   pipe before the meter from a meter that counts 1% too little. A second, trusted meter in the same pipe shows 10 at
+#   the pump and 9.9 at the meter: there is a leak of 0.1 dm3 per minute between them. Wet floor, case closed.
+# After the fixes (case 6.7: shield box, fixed gateway, no restart at night, no lunch next to the meter, no leak),
+#   every test is green. The meter can be certified.
+#
+# Bonus (case 6.8, no solution in the class material): the volume has 6 digits. At 99999.9 dm3 it starts again at
+#   0.0. In the shield box at 10 dm3 per minute that happens after 10000 minutes, on day 7. No one-day test can see
+#   it. That one is the meter's own bug.
+# =====================================================================================================================
+
+LABS = {
+    #              leak per minute, Static lost, Static twice, lunch at 13:00, network restart at midnight
+    "test lab":   {"leak": 0.1, "lost": 0.3, "twice": 0.1, "lunch": True, "restart": True},
+    "shield box": {"leak": 0.0, "lost": 0.0, "twice": 0.0, "lunch": False, "restart": False},
+}
+PUMP = 10.0                     # dm3 per minute
+COUNTER = 100000.0              # the volume has 6 digits: 99999.9 is followed by 0.0
+
+
+def _record(minutes, lab, seed):
+    end = START + timedelta(minutes=minutes)
+    flow = PUMP - lab["leak"]
+    restarts = random.Random(f"{seed}-restart")
+    statics = random.Random(f"{seed}-static")
+    mobiles = random.Random(f"{seed}-mobile")
+    offline = []                                                    # (from, to): the gateway has no power
+    midnight = START.replace(hour=0) + timedelta(days=1)
+    while midnight < end:
+        offline.append((midnight, midnight + timedelta(minutes=restarts.randint(5, 10))))
+        midnight += timedelta(days=1)
+
+    def received(time):
+        return not (lab["restart"] and any(start <= time < stop for start, stop in offline))
+
+    arrived = []
+    for i in range(minutes):
+        time = START + timedelta(seconds=60 * i + mobiles.randint(0, 5))
+        volume = round(flow * (time - START).total_seconds() / 60, 1) % COUNTER
+        if received(time):
+            arrived.append((time, f"Mobile telegram at {time.strftime(FORMAT)} Volume: {volume:.1f}"))
+    for hour in range((minutes + 59) // 60):
+        time = START + timedelta(hours=hour, seconds=statics.randint(1, 4))
+        dice = statics.random()
+        if time >= end or not received(time) or dice < lab["lost"]:
+            continue
+        status = "ERROR" if lab["lunch"] and time.hour == 13 else "OK"
+        telegram = (time, f"Static telegram at {time.strftime(FORMAT)} STATUS: {status}")
+        arrived += [telegram, telegram] if dice > 1 - lab["twice"] else [telegram]
+    return [text for time, text in sorted(arrived)]

@@ -1,0 +1,11 @@
+"""Case 6.6: exactly 10 dm3 per minute? (requirements R4 and R5)"""
+
+from meter_lab import START, mobile, record_telegrams
+
+
+def test_flow_is_10_per_minute():
+    telegrams = record_telegrams(minutes=1440)
+    time, volume = mobile(telegrams)[-1]                  # the last Mobile telegram: when, and the volume so far
+    minutes = (time - START).total_seconds() / 60         # the minutes from the start until then
+    flow = «volume / minutes»                             # YOUR CODE: dm3 per minute
+    assert round(flow, 1) == «10.0»                       # YOUR CODE: the flow of the pump, with one decimal

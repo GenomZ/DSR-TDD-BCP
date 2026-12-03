@@ -1,0 +1,15 @@
+"""Case 6.8 (bonus): one week in the shield box. There are no answers for this case in the class material."""
+
+from meter_lab import START, mobile, record_telegrams
+
+ONE_WEEK = 7 * 24 * 60
+
+
+def test_r5_flow_is_10_per_minute_for_a_week():
+    telegrams = record_telegrams(minutes=ONE_WEEK, lab="shield box")
+    time, volume = mobile(telegrams)[-1]
+    minutes = (time - START).total_seconds() / 60
+    assert round(volume / minutes, 1) == 10.0
+
+
+# Your tests go here. Find out what happened, and write a test that points right at it.

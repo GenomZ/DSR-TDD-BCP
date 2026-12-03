@@ -1,0 +1,96 @@
+"""Lesson 12: the case file of the water meter, as an Allure report. The five tests of lesson 6, with decorators,
+steps and a picture of the evidence. The notebooks of lesson 12 run this file again and again:
+
+    pytest lessons/l12_allure_water_meter/test_12_case_file.py --alluredir=allure-results --clean-alluredir
+
+Which day it records comes from two settings. Without them it is the first day in the test lab, as in lesson 6:
+
+    METER_LAB     "test lab" or "shield box"
+    METER_SEED    a number (the same number is the same day), or "random" (a new day every run)
+"""
+
+import os
+import random
+
+import allure
+from evidence_12 import gaps_chart, missing_water_chart, per_hour_chart, png, status_chart
+from meter_lab import START, gaps, mobile, record_telegrams, static
+
+LAB = os.environ.get("METER_LAB", "test lab")
+SEED = os.environ.get("METER_SEED", "1")
+SEED = random.randrange(1000) if SEED == "random" else int(SEED)
+
+
+def one_day():
+    """Record one day. The lab and the seed are shown in the report, but excluded=True keeps them out of the
+    test's identity: Allure must see the same five tests every run, whatever day it was. Otherwise the history of
+    every test would start again at each new seed."""
+    allure.dynamic.parameter("lab", LAB, excluded=True)
+    allure.dynamic.parameter("seed", SEED, excluded=True)
+    with allure.step(f"Record one day in the {LAB} (seed {SEED})"):
+        return record_telegrams(minutes=1440, lab=LAB, seed=SEED)
+
+
+def attach(figure, name):
+    """A matplotlib figure as a picture in the report."""
+    allure.attach(png(figure), name=name, attachment_type=allure.attachment_type.PNG)
+
+
+@allure.feature("R2: the status says OK")
+@allure.title("The status says OK the whole day")
+@allure.severity(allure.severity_level.CRITICAL)
+def test_r2_status_is_ok():
+    telegrams = one_day()
+    attach(status_chart(telegrams), "Status of every Static telegram")
+    with allure.step("Keep the Static telegrams that are not OK"):
+        not_ok = [str(time) for time, status in static(telegrams) if status != "OK"]
+    assert not_ok == []
+
+
+@allure.feature("R1: one Static telegram per hour")
+@allure.title("A Static telegram in every hour")
+@allure.severity(allure.severity_level.CRITICAL)
+def test_r1_a_static_telegram_in_every_hour():
+    telegrams = one_day()
+    attach(per_hour_chart(telegrams), "Static telegrams per hour")
+    with allure.step("Keep the hours without a Static telegram"):
+        hours = [time.hour for time, status in static(telegrams)]
+        missing = [hour for hour in range(24) if hour not in hours]
+    assert missing == []
+
+
+@allure.feature("R1: one Static telegram per hour")
+@allure.title("No Static telegram twice")
+@allure.severity(allure.severity_level.NORMAL)
+def test_r1_no_static_telegram_twice():
+    telegrams = one_day()
+    attach(per_hour_chart(telegrams), "Static telegrams per hour")
+    with allure.step("Keep the hours with more than one Static telegram"):
+        hours = [time.hour for time, status in static(telegrams)]
+        twice = [hour for hour in range(24) if hours.count(hour) > 1]
+    assert twice == []
+
+
+@allure.feature("R3: a Mobile telegram every minute")
+@allure.title("Mobile telegrams 54 to 66 seconds apart")
+@allure.severity(allure.severity_level.NORMAL)
+def test_r3_mobile_telegrams_54_to_66_seconds_apart():
+    telegrams = one_day()
+    attach(gaps_chart(telegrams), "Seconds from one Mobile telegram to the next")
+    with allure.step("Keep the gaps shorter than 54 or longer than 66 seconds"):
+        times = [time for time, volume in mobile(telegrams)]
+        wrong = [f"{time} +{seconds:.0f} s" for time, seconds in gaps(times) if not (54 <= seconds <= 66)]
+    assert wrong == []
+
+
+@allure.feature("R5: 10 dm³ per minute")
+@allure.title("The flow is 10 dm³ per minute")
+@allure.severity(allure.severity_level.CRITICAL)
+def test_r5_flow_is_10_per_minute():
+    telegrams = one_day()
+    attach(missing_water_chart(telegrams), "Water the pump gave and the meter did not count")
+    with allure.step("Divide the last volume by the minutes since the start"):
+        time, volume = mobile(telegrams)[-1]
+        minutes = (time - START).total_seconds() / 60
+        flow = round(volume / minutes, 1)
+    assert flow == 10.0

@@ -1,0 +1,10 @@
+"""Case 6.4: only ONE Static telegram each hour? (requirement R1)"""
+
+from meter_lab import record_telegrams, static
+
+
+def test_no_static_telegram_twice():
+    telegrams = record_telegrams(minutes=1440)
+    hours = [time.hour for time, status in static(telegrams)]       # the hours in which a Static telegram arrived
+    twice = [hour for hour in range(24) if «hours.count(hour) > 1»]  # YOUR CODE: the hour is in hours more than once
+    assert twice == []

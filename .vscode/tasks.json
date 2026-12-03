@@ -1,0 +1,26 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Check this step",
+            "detail": "Checks the step whose file is open in the editor",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": ["check.py", "${relativeFile}"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "group": { "kind": "build", "isDefault": true },
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Allure: test this folder and make the report",
+            "detail": "pytest on the folder of the open file into allure-results, then allure generate (lesson 10)",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": ["tools/allure_kit.py", "report", "${relativeFileDirname}"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+            "problemMatcher": []
+        }
+    ]
+}

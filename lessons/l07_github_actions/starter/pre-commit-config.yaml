@@ -1,0 +1,27 @@
+# pre-commit runs these checks (hooks) before every commit. A commit with a problem is stopped.
+# https://pre-commit.com  -  the list of standard hooks: https://pre-commit.com/hooks.html
+repos:
+  # standard hooks for every kind of file
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace       # spaces at the end of a line (fixes them)
+      - id: end-of-file-fixer         # the file must end with one line break (fixes it)
+      - id: check-yaml                # .yml and .yaml files must be readable, such as GitHub workflows
+      - id: check-added-large-files   # no file bigger than 500 KB
+      - id: debug-statements          # no breakpoint() or pdb left in Python code
+      - id: detect-private-key        # no private keys
+
+  # black formats Python code (fixes it)
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.10.1
+    hooks:
+      - id: black
+
+  # flake8 finds errors and untidy code in Python files
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.5.0
+    hooks:
+      - id: flake8
+        # black makes lines up to 88 characters long, so flake8 must allow 88 too
+        args: ["--max-line-length=88", "--extend-ignore=E203,E701"]

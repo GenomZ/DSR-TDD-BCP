@@ -1,0 +1,8 @@
+{
+  "name": "tdd-class",
+  "private": true,
+  "description": "Allure 3 for lessons 10 to 12. Install: npm install. Check: npx allure --version",
+  "devDependencies": {
+    "allure": "3.33.0"
+  }
+}
