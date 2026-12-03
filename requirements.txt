@@ -1,4 +1,7 @@
 # The versions the lessons were written and checked with. Python 3.12 or newer.
+# pip says "No matching distribution found" for matplotlib, sphinx, pre-commit or flake8? Then the Python of your
+# .venv is older than 3.12 and these versions do not exist for it. Delete the folder .venv and make it again with
+# Python 3.12 or newer: lesson 0, part B, step 4 (in a terminal: py -3.12 -m venv .venv, Mac: python3.12 -m venv .venv).
 pytest==9.2.0
 pytest-bdd==9.0.1
 pytest-cov==7.1.0

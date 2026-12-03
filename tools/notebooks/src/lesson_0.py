@@ -290,6 +290,7 @@ CELLS = [
     | `ModuleNotFoundError` in a cell, or `[FAIL] ... is not installed` | the same: pick **.venv**, then run the cells again from the top |
     | `[FAIL] this is the Python of the class environment` | the same; in a terminal: `Python: Select Interpreter` (part B), then a **new** terminal |
     | `pytest` is not found in a terminal | part B: select the `.venv` interpreter, then open a **new** terminal. Or type `python -m pytest` |
+    | pip stops with `No matching distribution found for matplotlib==...` (or sphinx, pre-commit, flake8) | the `.venv` was made with a Python older than 3.12. Delete the folder `.venv`, do part B again and choose Python **3.12** or newer in step 4. Not in the list? Install it first (part A). In a terminal: `py -3.12 -m venv .venv` (Mac, Linux: `python3.12 -m venv .venv`) |
     | Scripts are disabled (red text, Windows terminal) | use a **Command Prompt** terminal: the arrow next to **+** in the terminal window |
     | `%pip` stops with a network error | no internet, or a company proxy: ask for the proxy settings, or try at home |
     | The Testing panel is empty | click its refresh arrow. Still empty: **Ctrl+Shift+P**, `Python: Configure Tests`, **pytest**, **lessons** |
